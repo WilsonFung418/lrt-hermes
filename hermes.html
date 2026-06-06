@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hermes Agent Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161920;
+    --bg3: #1c2030;
+    --card: #21253a;
+    --card-hover: #272c44;
+    --accent: #6c5ce7;
+    --accent2: #8189f5;
+    --green: #00d68f;
+    --green-dim: rgba(0,214,143,0.12);
+    --red: #ff6b6b;
+    --red-dim: rgba(255,107,107,0.12);
+    --yellow: #ffd93d;
+    --yellow-dim: rgba(255,217,61,0.12);
+    --text: #e8eaf0;
+    --text2: #8892a4;
+    --border: #2d3354;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* LOGIN */
+  .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: radial-gradient(ellipse at top, var(--bg2) 0%, var(--bg) 70%); }
+  .login-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 380px; text-align: center; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .login-logo { font-size: 52px; margin-bottom: 6px; }
+  .login-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .login-sub { color: var(--text2); font-size: 13px; margin-bottom: 32px; }
+  .fld { margin-bottom: 16px; text-align: left; }
+  .fld label { display: block; font-size: 11px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .fld input { width: 100%; padding: 11px 14px; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .fld input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,92,231,0.15); }
+  .btn { padding: 10px 20px; border-radius: var(--radius-sm); border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-pri { background: var(--accent); color: #fff; width: 100%; justify-content: center; padding: 13px; font-size: 14px; border-radius: var(--radius-sm); }
+  .btn-pri:hover:not(:disabled) { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(108,92,231,0.35); }
+  .btn-green { background: var(--green); color: #02110a; }
+  .btn-green:hover:not(:disabled) { background: #00f0a0; box-shadow: 0 4px 14px rgba(0,214,143,0.3); }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover:not(:disabled) { background: #ff4545; box-shadow: 0 4px 14px rgba(255,107,107,0.3); }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .login-err { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+  /* DASHBOARD */
+  .dash { display: none; }
+  .dash.on { display: block; }
+  .hdr { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+  .hdr-l { display: flex; align-items: center; gap: 10px; }
+  .hdr-logo { font-size: 26px; }
+  .hdr-title { font-size: 15px; font-weight: 700; }
+  .hdr-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .hdr-r { display: flex; align-items: center; gap: 16px; }
+  .hdr-time { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .btn-logout { background: none; border: 1.5px solid var(--border); color: var(--text2); padding: 5px 12px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+  .main { max-width: 1060px; margin: 0 auto; padding: 20px 24px 80px; }
+
+  /* Status Cards */
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .scard { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; transition: background 0.2s; }
+  .scard:hover { background: var(--card-hover); }
+  .slbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .sval { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sdot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .sdot-g { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse-g 2s infinite; }
+  .sdot-r { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .sdot-y { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); animation: pulse-y 1.5s infinite; }
+  @keyframes pulse-g { 0%,100%{box-shadow:0 0 8px var(--green)} 50%{box-shadow:0 0 14px var(--green),0 0 22px rgba(0,214,143,0.3)} }
+  @keyframes pulse-y { 0%,100%{box-shadow:0 0 6px var(--yellow)} 50%{box-shadow:0 0 12px var(--yellow)} }
+  .ssub { font-size: 11px; color: var(--text2); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .sval-sm { font-size: 18px; }
+
+  /* Action Result Banner */
+  .ares { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px; display: none; }
+  .ares.on { display: block; animation: fadeUp 0.3s ease; }
+  .ares.ok { border-left: 4px solid var(--green); }
+  .ares.fail { border-left: 4px solid var(--red); }
+  .ares-warn { border-left: 4px solid var(--yellow); }
+  .ares-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+  .ares-time { margin-left: auto; font-size: 11px; color: var(--text2); font-weight: 400; }
+  .ares-msg { font-size: 13px; color: var(--text2); }
+  .ares-out { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 14px; font-family: 'Courier New',monospace; font-size: 11.5px; color: #b0d4ff; max-height: 280px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; margin-top: 10px; display: none; line-height: 1.65; }
+  .ares-out.on { display: block; }
+  .ares-toggle { background: none; border: none; color: var(--accent); font-size: 12px; cursor: pointer; padding: 4px 0; margin-top: 6px; }
+  .ares-toggle:hover { text-decoration: underline; }
+
+  /* Action Panel */
+  .act-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .sec-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text2); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+  .act-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .act-btns .btn { min-width: 170px; justify-content: center; }
+
+  /* Viewer */
+  .vwr { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+  .vwr-hd { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+  .vwr-ttl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text2); display: flex; align-items: center; gap: 7px; }
+  .badge { background: var(--accent); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .badge-live { background: var(--green); color: #02110a; }
+  .vwr-btn { background: none; border: 1.5px solid var(--border); color: var(--text2); padding: 5px 12px; border-radius: var(--radius-sm); font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+  .vwr-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .vwr-bd { background: #0c0e1a; padding: 14px 18px; font-family: 'Courier New',monospace; font-size: 12px; line-height: 1.7; color: #a9d9ff; max-height: 340px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+  .vwr-empty { color: var(--text2); font-style: italic; padding: 32px; text-align: center; font-family: -apple-system,sans-serif; font-size: 13px; }
+  .vwr-ft { padding: 9px 18px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .hdr { padding: 10px 16px; }
+    .hdr-sub { display: none; }
+    .main { padding: 14px 16px 80px; }
+    .sgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .act-btns { flex-direction: column; }
+    .act-btns .btn { min-width: unset; width: 100%; }
+    .sval { font-size: 18px; }
+    .login-box { padding: 36px 24px; margin: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">🦐</div>
+    <div class="login-title">Hermes Agent</div>
+    <div class="login-sub">Financial Report Monitor Dashboard</div>
+    <div class="fld">
+      <label>Username</label>
+      <input type="text" id="inUser" placeholder="admin" autocomplete="username" />
+    </div>
+    <div class="fld">
+      <label>Password</label>
+      <input type="password" id="inPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn btn-pri" id="btnLogin" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dash">
+  <div class="hdr">
+    <div class="hdr-l">
+      <div class="hdr-logo">🦐</div>
+      <div>
+        <div class="hdr-title">Hermes Agent Dashboard</div>
+        <div class="hdr-sub">Financial Report Monitor</div>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <div class="hdr-time" id="hdrTime">--:--:--</div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Status Cards -->
+    <div class="sgrid">
+      <div class="scard">
+        <div class="slbl">Monitor Status</div>
+        <div class="sval" id="sStatus"><span class="sdot sdot-y"></span><span>Loading...</span></div>
+        <div class="ssub" id="sStatusSub">—</div>
+      </div>
+      <div class="scard">
+        <div class="slbl">Last Report</div>
+        <div class="sval sval-sm" id="sLastReport">—</div>
+        <div class="ssub" id="sLastReportSub">—</div>
+      </div>
+      <div class="scard">
+        <div class="slbl">Service Uptime</div>
+        <div class="sval sval-sm" id="sUptime">—</div>
+        <div class="ssub" id="sUptimeSub">—</div>
+      </div>
+    </div>
+
+    <!-- Action Result -->
+    <div class="ares" id="ares">
+      <div class="ares-head">
+        <span id="aresIcon"></span>
+        <span id="aresTitle">Result</span>
+        <span class="ares-time" id="aresTime"></span>
+      </div>
+      <div class="ares-msg" id="aresMsg"></div>
+      <div class="ares-out" id="aresOut"></div>
+      <button class="ares-toggle" id="aresToggle" onclick="toggleAresOut()">Show output ▸</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="act-card">
+      <div class="sec-lbl">⚡ Quick Actions</div>
+      <div class="act-btns">
+        <button class="btn btn-green" id="btnForce" onclick="doAction('force_send')"><span>📡</span> Force Send Report</button>
+        <button class="btn btn-red" id="btnRestart" onclick="doAction('restart')"><span>🔄</span> Restart Monitor</button>
+        <button class="btn btn-ghost" id="btnLogs" onclick="doAction('logs')"><span>📋</span> View Logs</button>
+        <button class="btn btn-ghost" id="btnRefresh" onclick="refreshAll()"><span>🔍</span> Refresh Status</button>
+      </div>
+    </div>
+
+    <!-- Live Log Viewer -->
+    <div class="vwr">
+      <div class="vwr-hd">
+        <div class="vwr-ttl">📄 Live Logs<span class="badge badge-live" id="liveBadge" style="display:none">LIVE</span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="autoRefresh" checked style="accent-color:var(--accent)" /> Auto-refresh 30s
+          </label>
+          <button class="vwr-btn" onclick="loadLogs()"><span>↻</span> Refresh</button>
+        </div>
+      </div>
+      <div class="vwr-bd" id="logBd"><div class="vwr-empty">Loading logs...</div></div>
+      <div class="vwr-ft">
+        <span id="logFtStatus">—</span>
+        <span id="logFtTime">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'hermes_api.php';
+let auth = { user: '', pass: '' };
+let autoTimer = null;
+let aresOutOpen = false;
+
+function doLogin() {
+  var u = document.getElementById('inUser').value.trim();
+  var p = document.getElementById('inPass').value;
+  var btn = document.getElementById('btnLogin');
+  if (!u || !p) { document.getElementById('loginErr').textContent = 'Please enter username and password.'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  auth = { user: u, pass: p };
+  checkAuth(function() {
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('dash').classList.add('on');
+    startClock(); refreshAll(); startAutoRefresh();
+  }, function() {
+    btn.disabled = false; btn.textContent = 'Sign In';
+    document.getElementById('loginErr').textContent = 'Invalid credentials.';
+  });
+}
+
+function doLogout() {
+  stopAutoRefresh();
+  auth = { user: '', pass: '' };
+  document.getElementById('dash').classList.remove('on');
+  document.getElementById('loginWrap').style.display = '';
+  document.getElementById('inPass').value = '';
+  document.getElementById('loginErr').textContent = '';
+}
+
+function checkAuth(cb, err) {
+  api('ping', function(d) { cb(); }, err || function() {});
+}
+
+function api(action, ok, fail) {
+  var btns = document.querySelectorAll('.act-btns .btn');
+  btns.forEach(function(b){ b.disabled = true; });
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '?action=' + action, true);
+  x.setRequestHeader('Authorization', 'Basic ' + btoa(auth.user + ':' + auth.pass));
+  x.onload = function() {
+    btns.forEach(function(b){ b.disabled = false; });
+    try {
+      var d = JSON.parse(x.responseText);
+      if (x.status === 401) { doLogout(); return; }
+      ok(d);
+    } catch(e) { if (fail) fail(x.responseText); else ok({ raw: x.responseText }); }
+  };
+  x.onerror = function() { btns.forEach(function(b){ b.disabled = false; }); if (fail) fail('Network error'); };
+  x.timeout = 90000;
+  x.ontimeout = function() { btns.forEach(function(b){ b.disabled = false; }); if (fail) fail('Request timed out (90s)'); };
+  x.send();
+}
+
+function startClock() {
+  function tick() {
+    var el = document.getElementById('hdrTime');
+    if (el) el.textContent = new Date().toLocaleTimeString();
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+function refreshAll() {
+  api('status', function(d) {
+    var running = d.running === true;
+    var sd = running ? 'sdot-g' : 'sdot-r';
+    document.getElementById('sStatus').innerHTML = '<span class="sdot '+sd+'"></span><span>'+(running?'Running':'Stopped')+'</span>';
+    document.getElementById('sStatusSub').textContent = d.output || (running ? 'Process active' : 'No process found');
+    document.getElementById('sLastReport').textContent = d.last_report_time || '—';
+    document.getElementById('sLastReportSub').textContent = d.report_count !== undefined ? 'Reports today: '+d.report_count : '—';
+    document.getElementById('sUptime').textContent = d.uptime || '—';
+    document.getElementById('sUptimeSub').textContent = d.hint || '—';
+  }, function() {
+    document.getElementById('sStatus').innerHTML = '<span class="sdot sdot-r"></span><span>Error</span>';
+    document.getElementById('sStatusSub').textContent = 'Could not reach control service';
+  });
+}
+
+function doAction(action) {
+  if (action === 'logs') { loadLogs(); return; }
+  hideAres();
+  var titles = { force_send:'📡 Forced Report Send', restart:'🔄 Monitor Restart', status:'🔍 Status Check' };
+  var titles2 = { force_send:'Forcing report…', restart:'Restarting monitor…' };
+  showAres('warn', titles2[action] || 'Processing…', '');
+  api(action, function(d) {
+    if (d.error && !d.output) {
+      showAres('fail', titles[action] || action, d.error);
+    } else {
+      var ok = !d.error && d.exit_code === 0;
+      showAres(ok ? 'ok' : 'warn', titles[action] || action, d.message || d.hint || '', d.output || '');
+    }
+    refreshAll();
+  }, function(msg) {
+    showAres('fail', titles[action] || action, msg || 'Request failed');
+  });
+}
+
+function loadLogs() {
+  api('logs', function(d) {
+    var out = d.output || d.logs || '';
+    var bd = document.getElementById('logBd');
+    if (!out || out.trim() === '') {
+      bd.innerHTML = '<div class="vwr-empty">No logs available yet.</div>';
+    } else {
+      bd.innerHTML = '';
+      out.split('\n').forEach(function(line) {
+        var el = document.createElement('div');
+        el.textContent = line;
+        if (line.toLowerCase().includes('error')) el.style.color = 'var(--red)';
+        else if (line.toLowerCase().includes('warn')) el.style.color = 'var(--yellow)';
+        else if (line.toLowerCase().includes('sent') || line.toLowerCase().includes('success')) el.style.color = 'var(--green)';
+        bd.appendChild(el);
+      });
+    }
+    document.getElementById('logFtStatus').textContent = d.lines ? d.lines+' lines' : 'Loaded';
+    document.getElementById('logFtTime').textContent = new Date().toLocaleTimeString();
+  }, function() {
+    document.getElementById('logBd').innerHTML = '<div class="vwr-empty">Failed to load logs.</div>';
+  });
+}
+
+function showAres(type, title, msg, output) {
+  var el = document.getElementById('ares');
+  el.className = 'ares on ' + type;
+  document.getElementById('aresIcon').textContent = type === 'ok' ? '✅' : type === 'fail' ? '❌' : '⚠️';
+  document.getElementById('aresTitle').textContent = title;
+  document.getElementById('aresTime').textContent = new Date().toLocaleTimeString();
+  document.getElementById('aresMsg').textContent = msg;
+  var outEl = document.getElementById('aresOut');
+  var toggleEl = document.getElementById('aresToggle');
+  if (output) {
+    outEl.textContent = output;
+    outEl.classList.add('on');
+    toggleEl.style.display = '';
+    aresOutOpen = true;
+  } else {
+    outEl.classList.remove('on');
+    outEl.textContent = '';
+    toggleEl.style.display = 'none';
+    aresOutOpen = false;
+  }
+  el.scrollIntoView && el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function hideAres() {
+  document.getElementById('ares').classList.remove('on');
+}
+
+function toggleAresOut() {
+  aresOutOpen = !aresOutOpen;
+  document.getElementById('aresOut').classList.toggle('on', aresOutOpen);
+  document.getElementById('aresToggle').textContent = aresOutOpen ? 'Hide output ▾' : 'Show output ▸';
+}
+
+function startAutoRefresh() {
+  stopAutoRefresh();
+  autoTimer = setInterval(function() {
+    var cb = document.getElementById('autoRefresh');
+    if (cb && cb.checked) { refreshAll(); loadLogs(); }
+  }, 30000);
+}
+
+function stopAutoRefresh() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+}
+
+document.getElementById('inPass').addEventListener('keydown', function(e){ if(e.key==='Enter')doLogin(); });
+var autoCb = document.getElementById('autoRefresh');
+if (autoCb) autoCb.addEventListener('change', function(){ if(this.checked)startAutoRefresh(); else stopAutoRefresh(); });
+</script>
+</body>
+</html>
