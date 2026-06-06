@@ -2,7 +2,7 @@
 /**
  * Hermes Agent API
  * Proxies requests to Python control server on localhost:18889
- * Auth: admin / hermes2026
+ * Auth: Set USERNAME and PASSWORD constants below
  */
 
 session_start();
@@ -13,8 +13,8 @@ header('X-Content-Type-Options: nosniff');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Headers: Authorization, Content-Type');
 
-define('USERNAME', 'admin');
-define('PASSWORD', 'hermes2026');
+define('USERNAME', 'YOUR_USERNAME');
+define('PASSWORD', 'YOUR_PASSWORD');
 define('CTRL_HOST', '127.0.0.1');
 define('CTRL_PORT',18889);
 
